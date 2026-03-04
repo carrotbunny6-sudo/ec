@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 4 English Master: KSSR Semakan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Year 4 Theme: Energetic Orange & Teal */
+            --primary: #e17055;
+            --secondary: #00b894;
+            --accent: #fdcb6e;
+            --danger: #d63031;
+            --success: #27ae60;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fd79a8 0%, #a29bfe 100%);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* --- PARTICLES (Confetti) --- */
+        #particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- GAME CONTAINER --- */
+        #game-card {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 4px solid rgba(255,255,255,0.6);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            box-shadow: 0 5px 15px rgba(225, 112, 85, 0.3);
+            z-index: 10;
+        }
+
+        #score-badge {
+            background: white;
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 800;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        /* --- VISUAL STAGE --- */
+        #visual-stage {
+            width: 100%;
+            height: 260px;
+            background: #dfe6e9;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #game-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 6px solid #fff;
+            border-bottom-color: var(--secondary);
+            border-radius: 50%;
+            position: absolute;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- CONTENT --- */
+        #content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #sentence-box {
+            font-size: 1.3rem;
+            color: #2d3436;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.5;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 2px dashed #b2bec3;
+        }
+
+        .blank {
+            color: var(--primary);
+            text-decoration: underline;
+            font-weight: 900;
+        }
+
+        .filled-correct {
+            color: var(--success);
+            text-decoration: none;
+            animation: pop 0.3s;
+        }
+
+        /* INPUT */
+        input {
+            width: 100%;
+            padding: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.6rem;
+            text-align: center;
+            border: 4px solid #dfe6e9;
+            border-radius: 20px;
+            outline: none;
+            color: var(--primary);
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            transform: scale(1.02);
+            background: #fff;
+        }
+
+        input.shake {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: #fab1a0;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* BUTTONS */
+        .controls {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0.2); }
+        .btn-speak { background: var(--secondary); }
+        .btn-check { background: var(--primary); font-size: 1.2rem; }
+
+        /* OVERLAY */
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(225, 112, 85, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .big-btn {
+            background: var(--accent);
+            color: #2d3436;
+            border: none;
+            padding: 20px 60px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 8px 0 #e17055;
+            transition: all 0.2s;
+        }
+        .big-btn:hover { transform: scale(1.05); }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <div id="game-card">
+        <header>
+            <div>Year 4 Master</div>
+            <div id="score-badge">1 / 100</div>
+        </header>
+
+        <div id="visual-stage">
+            <div class="loader" id="loader"></div>
+            <img id="game-image" src="" alt="Visual Clue" onerror="imgError()">
+        </div>
+
+        <div id="content">
+            <div id="sentence-box">Loading...</div>
+            
+            <input type="text" id="input-word" placeholder="TYPE HERE" autocomplete="off" spellcheck="false">
+
+            <div class="controls">
+                <button class="btn btn-speak" onclick="playAudio()">🔊 Listen</button>
+                <button class="btn btn-check" onclick="checkAnswer()">Check ✅</button>
+            </div>
+        </div>
+
+        <div id="overlay">
+            <h1 style="font-size: 3rem; margin: 0; text-shadow: 3px 3px 0 rgba(0,0,0,0.2);">YEAR 4<br>ENGLISH</h1>
+            <p style="font-size: 1.2rem; margin-top: 10px;">Modules 1-10 Assessment</p>
+            <button class="big-btn" onclick="startGame()">START</button>
+        </div>
+    </div>
+
+<script>
+    // --- 1. AUDIO SYSTEM (Synthesizer) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+
+        if (type === 'success') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, now);
+            osc.frequency.linearRampToValueAtTime(1000, now + 0.1);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        } else {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, now);
+            osc.frequency.linearRampToValueAtTime(50, now + 0.3);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        }
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(now + 0.5);
+    }
+
+    function speakSentence(text) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-GB'; 
+        utterance.rate = 0.9; 
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // --- 2. DATASET (100 WORDS - Year 4) ---
+    const wordList = [
+        // Module 1
+        {w: "Malaysia", s: "I live in ___.", t: "Malaysia flag map"},
+        {w: "Malaysian", s: "I am from Malaysia. I am ___.", t: "Malaysian people cartoon"},
+        {w: "The US", s: "He is from ___.", t: "USA flag"},
+        {w: "American", s: "He is from the US. He is ___.", t: "American person cartoon"},
+        {w: "The UK", s: "She is from ___.", t: "UK flag London"},
+        {w: "British", s: "She is from the UK. She is ___.", t: "British person cartoon"},
+        {w: "Mexico", s: "They are from ___.", t: "Mexico flag"},
+        {w: "Mexican", s: "They are from Mexico. They are ___.", t: "Mexican culture cartoon"},
+        {w: "Brazil", s: "He is from ___.", t: "Brazil flag"},
+        {w: "Brazilian", s: "He is from Brazil. He is ___.", t: "Brazilian football player"},
+        {w: "Korea", s: "She is from ___.", t: "South Korea flag"},
+        {w: "Korean", s: "She is from Korea. She is ___.", t: "Korean hanbok"},
+        {w: "China", s: "Lee is from ___.", t: "China flag"},
+        {w: "Chinese", s: "Lee is from China. He is ___.", t: "Chinese culture"},
+        {w: "Ice skating", s: "She likes ___ in winter.", t: "ice skating girl"},
+        {w: "Chess", s: "They are playing ___.", t: "chess board game"},
+        {w: "Badminton", s: "We play ___ in the hall.", t: "badminton racket shuttlecock"},
+        // Module 2
+        {w: "Art", s: "I draw pictures in ___ class.", t: "art class painting"},
+        {w: "Music", s: "We sing songs in ___ class.", t: "music class singing"},
+        {w: "Social Studies", s: "We learn about people in ___.", t: "social studies textbook"},
+        {w: "PE", s: "We exercise in ___ class.", t: "PE class sports"},
+        {w: "Maths", s: "I like numbers so I like ___.", t: "maths numbers"},
+        {w: "Science", s: "We do experiments in ___.", t: "science lab"},
+        {w: "Once", s: "I play football ___ a week.", t: "calendar number 1"},
+        {w: "Twice", s: "I go swimming ___ a week.", t: "calendar number 2"},
+        {w: "Housework", s: "I help my mum with the ___.", t: "cleaning house"},
+        {w: "Rake leaves", s: "I must ___ in the garden.", t: "raking leaves"},
+        // Module 3 (Past Tense)
+        {w: "Mummy", s: "The ___ is in the museum.", t: "Egyptian mummy"},
+        {w: "Pyramid", s: "The triangle building is a ___.", t: "Egypt pyramid"},
+        {w: "Treasure", s: "The pirates found the ___.", t: "gold treasure chest"},
+        {w: "Bandage", s: "The mummy is wrapped in a ___.", t: "white bandage"},
+        {w: "Tomb", s: "The king is sleeping in his ___.", t: "ancient tomb"},
+        {w: "Desert", s: "It is hot and sandy in the ___.", t: "desert cactus"},
+        {w: "Dried", s: "The Egyptians ___ the body.", t: "dried fruit sun"},
+        {w: "Wrapped", s: "They ___ the mummy in bandages.", t: "wrapping gift"},
+        {w: "Face", s: "The mask covered his ___.", t: "human face"},
+        {w: "Camel", s: "The ___ walks on the sand.", t: "camel animal"},
+        // Module 4
+        {w: "First", s: "He won 1st place. He came ___.", t: "first place medal"},
+        {w: "Second", s: "She is number 2. She is ___.", t: "second place medal"},
+        {w: "Third", s: "He is number 3. He is ___.", t: "third place medal"},
+        {w: "Twentieth", s: "Today is the ___ of May.", t: "calendar number 20"},
+        {w: "Costume", s: "He is wearing a superhero ___.", t: "halloween costume"},
+        {w: "Lantern", s: "We carry a ___ at the Mooncake Festival.", t: "paper lantern"},
+        {w: "Dress up", s: "I like to ___ as a pirate.", t: "kids dressing up"},
+        {w: "Party", s: "We had cake at the birthday ___.", t: "birthday party"},
+        {w: "Midnight", s: "12 o'clock at night is ___.", t: "clock midnight"},
+        {w: "Fireworks", s: "We saw colourful ___ in the sky.", t: "fireworks sky"},
+        // Module 5 (Food)
+        {w: "Flour", s: "We need white ___ to make bread.", t: "flour bag"},
+        {w: "Butter", s: "Put yellow ___ on the toast.", t: "butter knife"},
+        {w: "Sugar", s: "Candy has a lot of ___.", t: "sugar spoon"},
+        {w: "Pineapple", s: "The yellow fruit is a ___.", t: "pineapple"},
+        {w: "Coconut", s: "The hard brown fruit is a ___.", t: "coconut"},
+        {w: "Cup", s: "A ___ of tea.", t: "cup of tea"},
+        {w: "Packet", s: "A ___ of crisps.", t: "packet of chips"},
+        {w: "Bar", s: "A ___ of chocolate.", t: "chocolate bar"},
+        {w: "Carton", s: "A ___ of milk.", t: "milk carton"},
+        {w: "Bottle", s: "A ___ of water.", t: "water bottle"},
+        // Module 6 (Safety)
+        {w: "Seat belt", s: "Fasten your ___ in the car.", t: "car seat belt"},
+        {w: "Helmet", s: "Wear a ___ on your bike.", t: "bicycle helmet"},
+        {w: "Handlebar", s: "Hold the ___ with both hands.", t: "bicycle handlebar"},
+        {w: "Pavement", s: "Walk on the ___.", t: "sidewalk pavement"},
+        {w: "Zebra crossing", s: "Cross the road at the ___.", t: "zebra crossing"},
+        {w: "Ticket", s: "Buy a ___ for the bus.", t: "bus ticket"},
+        {w: "Gondola", s: "We rode a ___ in the water.", t: "venice gondola"},
+        {w: "Window", s: "Do not put your hand out the ___.", t: "car window"},
+        {w: "Safe", s: "It is ___ to cross now.", t: "safety sign"},
+        {w: "Dangerous", s: "Playing on the road is ___.", t: "danger sign"},
+        // Module 7 (Recycle)
+        {w: "Recycle", s: "We must ___ old bottles.", t: "recycle symbol"},
+        {w: "Paper", s: "This book is made of ___.", t: "paper stack"},
+        {w: "Glass", s: "The window is made of ___.", t: "broken glass"},
+        {w: "Plastic", s: "The bottle is made of ___.", t: "plastic bottles"},
+        {w: "Metal", s: "The can is made of ___.", t: "metal can"},
+        {w: "Bin", s: "Throw rubbish in the ___.", t: "rubbish bin"},
+        {w: "Throw away", s: "Don't ___ toys. Reuse them.", t: "throwing trash"},
+        {w: "Reuse", s: "We can ___ old jars.", t: "reuse jar"},
+        {w: "Save", s: "Help ___ the Earth.", t: "save earth planet"},
+        {w: "Dirty", s: "The floor is muddy and ___.", t: "dirty floor"},
+        // Module 8 (Animals)
+        {w: "Gorilla", s: "The ___ looks like a big monkey.", t: "gorilla"},
+        {w: "Rhino", s: "The ___ has a horn on its nose.", t: "rhinoceros"},
+        {w: "Ostrich", s: "The ___ is a big bird that cannot fly.", t: "ostrich"},
+        {w: "Dinosaur", s: "The T-Rex was a ___.", t: "dinosaur"},
+        {w: "Scary", s: "The ghost is ___.", t: "scary ghost"},
+        {w: "Heavy", s: "The elephant is very ___.", t: "heavy weight"},
+        {w: "Light", s: "The feather is very ___.", t: "feather light"},
+        {w: "Colourful", s: "The parrot is very ___.", t: "colorful parrot"},
+        {w: "Intelligent", s: "Dolphins are very ___.", t: "dolphin brain"},
+        {w: "Beak", s: "The bird has a sharp ___.", t: "bird beak"},
+        // Module 9 (Sports)
+        {w: "Popular", s: "Football is a ___ sport.", t: "football fans"},
+        {w: "Cricket", s: "They play ___ with a bat and ball.", t: "cricket sport"},
+        {w: "Bat", s: "Hit the ball with the ___.", t: "cricket bat"},
+        {w: "Racket", s: "Use a ___ for tennis.", t: "tennis racket"},
+        {w: "Sledge", s: "Slide on snow with a ___.", t: "sledge snow"},
+        {w: "Goal", s: "Kick the ball into the ___.", t: "soccer goal"},
+        {w: "Team", s: "There are 11 players in the ___.", t: "sports team"},
+        {w: "Throw", s: "___ the ball to me.", t: "throwing ball"},
+        {w: "Hit", s: "___ the ball hard.", t: "hitting ball baseball"},
+        {w: "Won", s: "We played well and we ___.", t: "winning trophy"},
+        // Module 10 (Health)
+        {w: "Headache", s: "My head hurts. I have a ___.", t: "headache pain"},
+        {w: "Toothache", s: "My tooth hurts. I have a ___.", t: "toothache"},
+        {w: "Stomach ache", s: "I ate too much. I have a ___.", t: "stomach ache"},
+        {w: "Earache", s: "My ear hurts. I have an ___.", t: "earache"},
+        {w: "Sore throat", s: "I cannot talk. I have a ___.", t: "sore throat"},
+        {w: "Cough", s: "He has a bad ___.", t: "coughing"},
+        {w: "Fever", s: "His body is hot. He has a ___.", t: "thermometer fever"},
+        {w: "Medicine", s: "The doctor gave me ___.", t: "medicine pills"},
+        {w: "Cast", s: "He broke his arm and has a ___.", t: "plaster cast arm"},
+        {w: "Match", s: "Don't play with a ___.", t: "fire match stick"}
+    ];
+
+    // --- 3. GAME LOGIC ---
+    let index = 0;
+    let questions = [];
+    const imgEl = document.getElementById('game-image');
+    const inputEl = document.getElementById('input-word');
+    const sentenceEl = document.getElementById('sentence-box');
+    const loader = document.getElementById('loader');
+
+    function startGame() {
+        document.getElementById('overlay').classList.add('hidden');
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        // Shuffle
+        questions = [...wordList].sort(() => 0.5 - Math.random());
+        index = 0;
+        loadLevel();
+    }
+
+    function loadLevel() {
+        const q = questions[index];
+        document.getElementById('score-badge').innerText = `${index + 1} / 100`;
+
+        // Reset UI
+        inputEl.value = "";
+        inputEl.className = "";
+        inputEl.disabled = false;
+        
+        // Setup Sentence
+        sentenceEl.innerHTML = q.s.replace('___', '<span class="blank">_______</span>');
+
+        // Load Image (Using Bing Thumbnails for speed)
+        imgEl.style.opacity = '0';
+        loader.style.display = 'block';
+        
+        const imgUrl = `https://tse2.mm.bing.net/th?q=${encodeURIComponent(q.t)}&w=600&h=400&c=7&rs=1&p=0`;
+        imgEl.src = imgUrl;
+
+        imgEl.onload = () => {
+            loader.style.display = 'none';
+            imgEl.style.opacity = '1';
+        };
+
+        // Auto-Speak
+        const fullSentence = q.s.replace('___', q.w);
+        inputEl.focus();
+        setTimeout(() => speakSentence(fullSentence), 600);
+    }
+
+    function imgError() {
+        loader.style.display = 'none';
+        imgEl.src = "https://via.placeholder.com/600x300/dfe6e9/636e72?text=Visual+Unavailable";
+        imgEl.style.opacity = '1';
+    }
+
+    function playAudio() {
+        const q = questions[index];
+        const fullSentence = q.s.replace('___', q.w);
+        speakSentence(fullSentence);
+        inputEl.focus();
+    }
+
+    function checkAnswer() {
+        const userVal = inputEl.value.trim().toLowerCase();
+        const correctVal = questions[index].w.toLowerCase();
+
+        if (userVal === correctVal) {
+            handleCorrect();
+        } else {
+            handleWrong();
+        }
+    }
+
+    function handleCorrect() {
+        inputEl.disabled = true;
+        playSound('success');
+        fireConfetti();
+        
+        // Show answer in sentence
+        const q = questions[index];
+        sentenceEl.innerHTML = q.s.replace('___', `<span class="filled-correct">${q.w}</span>`);
+
+        setTimeout(() => {
+            index++;
+            if (index < questions.length) {
+                loadLevel();
+            } else {
+                alert("CONGRATULATIONS! You mastered all 100 words!");
+                location.reload();
+            }
+        }, 1500);
+    }
+
+    function handleWrong() {
+        playSound('error');
+        inputEl.classList.add('shake');
+        
+        // Guidance
+        const q = questions[index];
+        sentenceEl.innerHTML = `Hint: It starts with <span class="blank">${q.w.charAt(0)}...</span>`;
+
+        setTimeout(() => {
+            inputEl.classList.remove('shake');
+            inputEl.value = "";
+            inputEl.focus();
+        }, 500);
+    }
+
+    inputEl.addEventListener('keyup', (e) => {
+        if (e.key === "Enter") checkAnswer();
+    });
+
+    // --- 4. PARTICLES ---
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti() {
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: window.innerWidth / 2,
+                y: window.innerHeight / 2,
+                vx: (Math.random() - 0.5) * 25,
+                vy: (Math.random() - 0.5) * 25,
+                life: 100,
+                color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+                size: Math.random() * 8 + 4
+            });
+        }
+    }
+
+    function updateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+            let p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.5; 
+            p.life--;
+            p.size *= 0.95;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+                i--;
+            }
+        }
+        requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
+
+</script>
+</body>
+</html>
